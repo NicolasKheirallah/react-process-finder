@@ -1,0 +1,33 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+*.lock
+
+# Dependency directories
+node_modules/
+
+# Build output
+dist/
+lib/
+release/
+solution/
+temp/
+
+# SharePoint
+*.sppkg
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local

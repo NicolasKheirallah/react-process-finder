@@ -1,0 +1,48 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: #faf9f8;
+  border-top: 1px solid #edebe9;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.paginationInfo {
+  color: #605e5c;
+  font-size: 13px;
+  min-width: 120px;
+}
+
+.paginationControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pageIndicator {
+  padding: 0 12px;
+  font-size: 13px;
+  color: #323130;
+  min-width: 100px;
+  text-align: center;
+}
+
+.pageSizeControl {
+  min-width: 140px;
+}
+
+@media (max-width: 640px) {
+  .pagination {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .paginationInfo,
+  .paginationControls,
+  .pageSizeControl {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,139 @@
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.filterSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #323130;
+  margin-bottom: 8px;
+}
+
+.checkboxGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkboxWrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: #f3f2f1;
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+.dateInputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dateInput {
+  padding: 8px;
+  border: 1px solid #8a8886;
+  border-radius: 4px;
+  font-size: 14px;
+  width: 100%;
+
+  &:focus {
+    outline: 2px solid #0078d4;
+    outline-offset: 2px;
+  }
+}
+
+.actionButtons {
+  display: flex;
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.filterCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background-color: #0078d4;
+  color: #ffffff;
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+.dateLabel {
+  margin-top: 8px;
+}
+
+// Category badge colors
+.badgeHR {
+  background-color: #eff6fc;
+  color: #0078d4;
+}
+
+.badgeIT {
+  background-color: #e5f6e5;
+  color: #107c10;
+}
+
+.badgeFinance {
+  background-color: #fff4ce;
+  color: #797673;
+}
+
+.badgeLegal {
+  background-color: #fef0f1;
+  color: #d13438;
+}
+
+.badgeOperations {
+  background-color: #f3f2f1;
+  color: #323130;
+}
+
+// Status badge colors
+.badgeDraft {
+  background-color: #fff4ce;
+  color: #797673;
+}
+
+.badgeApproved {
+  background-color: #e5f6e5;
+  color: #107c10;
+}
+
+.badgePending {
+  background-color: #eff6fc;
+  color: #0078d4;
+}
+
+.badgeDeprecated {
+  background-color: #fef0f1;
+  color: #d13438;
+}
+
+.badgeNeedsUpdate {
+  background-color: #fff4ce;
+  color: #797673;
+}

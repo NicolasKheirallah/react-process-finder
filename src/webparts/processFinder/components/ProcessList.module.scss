@@ -1,0 +1,82 @@
+.listPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px; // Increased gap between sections
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 8px 32px 4px; // Added top/left padding to prevent clipping and focus ring cutoff
+}
+
+.pinnedSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px; // Gap between header and grid
+  // margin-bottom removed (handled by parent gap)
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  // margin-bottom removed (handled by pinnedSection gap)
+}
+
+.sectionTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #605e5c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sectionCount {
+  font-size: 12px;
+  color: #a19f9d;
+}
+
+.processGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px; // Explicit grid gap
+  padding: 4px; // Padding for focus rings/shadows
+  
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.processList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.emptySearchState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  text-align: center;
+  color: #a19f9d;
+  min-height: 200px;
+}
+
+.emptySearchIcon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  color: #d2d0ce;
+}
+
+.emptySearchTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #605e5c;
+  margin-bottom: 8px;
+}
+
+.emptySearchText {
+  font-size: 14px;
+  color: #a19f9d;
+  margin-bottom: 16px;
+}

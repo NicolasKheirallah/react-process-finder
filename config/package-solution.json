@@ -1,0 +1,54 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "process-finder-webpart-client-side-solution",
+    "id": "8f3a5c2e-7b1d-4e9a-a3c6-9d8f2e1a4b7c",
+    "version": "4.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "developer": {
+      "name": "Your Organization",
+      "websiteUrl": "https://www.yourorganization.com",
+      "privacyUrl": "https://www.yourorganization.com/privacy",
+      "termsOfUseUrl": "https://www.yourorganization.com/terms",
+      "mpnId": "Undefined-1.0.0.0"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "Process Finder web part for discovering and managing organizational processes"
+      },
+      "longDescription": {
+        "default": "A comprehensive solution for helping employees find the right processes across HR, IT, Finance, Legal, and Operations departments. Features include intelligent search, filtering, favorites, and process ownership."
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "Process Finder Web Part Feature",
+        "description": "The feature that activates Process Finder web part elements.",
+        "id": "9e4a6d3f-8c2b-5f1e-b4d7-a6c9e2f1b8d3",
+        "version": "1.0.0.0"
+      }
+    ],
+    "webApiPermissionRequests": [
+      {
+        "resource": "Microsoft Graph",
+        "scope": "Files.ReadWrite"
+      },
+      {
+        "resource": "Microsoft Graph",
+        "scope": "User.Read"
+      },
+      {
+        "resource": "Microsoft Graph",
+        "scope": "GroupMember.Read.All"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/process-finder-webpart.sppkg"
+  }
+}

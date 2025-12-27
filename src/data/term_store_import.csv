@@ -1,0 +1,12 @@
+"Term Set Name","Term Set Description","LCID","Available for Tagging","Term Description","Level 1 Term","Level 2 Term","Level 3 Term","Level 4 Term","Level 5 Term","Level 6 Term","Level 7 Term"
+"ProcessCategory","Categories for Process Finder","1033","TRUE","","HR",,,,,,
+"ProcessCategory","Categories for Process Finder","1033","TRUE","","IT",,,,,,
+"ProcessCategory","Categories for Process Finder","1033","TRUE","","Finance",,,,,,
+"ProcessCategory","Categories for Process Finder","1033","TRUE","","Legal",,,,,,
+"ProcessCategory","Categories for Process Finder","1033","TRUE","","Operations",,,,,,
+"ProcessAudience","Audience Groups for Process Finder","1033","TRUE","","All Employees",,,,,,
+"ProcessAudience","Audience Groups for Process Finder","1033","TRUE","","Managers",,,,,,
+"ProcessAudience","Audience Groups for Process Finder","1033","TRUE","","HR Team",,,,,,
+"ProcessAudience","Audience Groups for Process Finder","1033","TRUE","","IT Support",,,,,,
+"ProcessAudience","Audience Groups for Process Finder","1033","TRUE","","Hiring Managers",,,,,,
+"ProcessAudience","Audience Groups for Process Finder","1033","TRUE","","Help Desk",,,,,,

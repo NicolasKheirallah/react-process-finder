@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "7f8e9a2b-3c4d-5e6f-a1b2-c3d4e5f6a7b8",
+  "alias": "ProcessFinderWebPart",
+  "componentType": "WebPart",
+
+  "version": "*",
+  "manifestVersion": 2,
+
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart", "TeamsPersonalApp", "TeamsTab", "SharePointFullPage"],
+  "supportsThemeVariants": true,
+
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "Advanced" },
+    "title": { "default": "Process Finder" },
+    "description": { "default": "Find and manage organizational processes across departments" },
+    "officeFabricIconFontName": "ProcessMetaTask",
+    "properties": {
+      "processCatalogListName": "ProcessCatalog",
+      "processStepsListName": "ProcessSteps",
+      "feedbackListName": "ProcessFeedback",
+      "defaultCategory": "All",
+      "mostUsedThreshold": 100,
+      "showUsageMetrics": true,
+      "showFavorites": true,
+      "showAdminButtons": false,
+      "reviewAgeThreshold": 180,
+      "enableFeedback": true,
+      "enableDeepLinking": true,
+      "cacheDuration": 5,
+      "language": "auto"
+    }
+  }]
+}
