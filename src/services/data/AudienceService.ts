@@ -25,9 +25,14 @@ export class AudienceService {
         .top(999)
         .get();
       
-      this.userGroups = response.value
-        .map((g: any) => g.displayName)
-        .filter((n: string | undefined) => n !== undefined && n !== null);
+      interface IGraphGroup {
+        id: string;
+        displayName?: string;
+      }
+
+      this.userGroups = (response.value as IGraphGroup[])
+        .map(g => g.displayName)
+        .filter((n): n is string => !!n);
       
       this.isEnabled = true;
       return this.userGroups || [];

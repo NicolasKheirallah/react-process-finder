@@ -11,6 +11,7 @@ import {
 } from '@fluentui/react';
 import { ProcessCategory, ProcessStatus } from '../models/IProcess';
 import styles from './AdvancedFiltersPanel.module.scss';
+import * as strings from 'ProcessFinderWebPartStrings';
 
 
 
@@ -106,10 +107,10 @@ export const AdvancedFiltersPanel: React.FC<IAdvancedFiltersPanelProps> = ({
         onClick={handleReset}
         disabled={activeFilterCount === 0}
       >
-        Reset Filters
+        {strings.ResetFilters}
       </DefaultButton>
       <PrimaryButton onClick={onDismiss}>
-        Apply Filters
+        {strings.ApplyFilters}
       </PrimaryButton>
     </div>
   );
@@ -119,8 +120,8 @@ export const AdvancedFiltersPanel: React.FC<IAdvancedFiltersPanelProps> = ({
       isOpen={isOpen}
       onDismiss={onDismiss}
       type={PanelType.medium}
-      headerText={`Advanced Filters${activeFilterCount > 0 ? '' : ''}`}
-      closeButtonAriaLabel="Close"
+      headerText={`${strings.AdvancedFilters}${activeFilterCount > 0 ? '' : ''}`}
+      closeButtonAriaLabel={strings.Close}
       onRenderFooterContent={onRenderFooterContent}
       isFooterAtBottom={true}
     >
@@ -131,17 +132,17 @@ export const AdvancedFiltersPanel: React.FC<IAdvancedFiltersPanelProps> = ({
 
         {/* Quick Filters */}
         <div className={styles.filterSection}>
-          <Text className={styles.sectionTitle}>Quick Filters</Text>
+          <Text className={styles.sectionTitle}>{strings.QuickFilters}</Text>
           <div className={styles.checkboxGroup}>
             <Checkbox
               checked={filters.showFavoritesOnly}
               onChange={(_, checked) => onFiltersChange({ ...filters, showFavoritesOnly: checked || false })}
-              label="Show favorites only"
+              label={strings.ShowFavoritesOnly}
             />
             <Checkbox
               checked={filters.showFeaturedOnly}
               onChange={(_, checked) => onFiltersChange({ ...filters, showFeaturedOnly: checked || false })}
-              label="Show featured only"
+              label={strings.ShowFeaturedOnly}
             />
           </div>
         </div>
@@ -150,7 +151,7 @@ export const AdvancedFiltersPanel: React.FC<IAdvancedFiltersPanelProps> = ({
 
         {/* Category Filters */}
         <div className={styles.filterSection}>
-          <Text className={styles.sectionTitle}>Categories</Text>
+          <Text className={styles.sectionTitle}>{strings.CategoryFilterLabel}s</Text>
           <div className={styles.checkboxGroup}>
             {Object.values(ProcessCategory)
               .filter(cat => cat !== ProcessCategory.All)
@@ -173,7 +174,7 @@ export const AdvancedFiltersPanel: React.FC<IAdvancedFiltersPanelProps> = ({
 
         {/* Status Filters */}
         <div className={styles.filterSection}>
-          <Text className={styles.sectionTitle}>Status</Text>
+          <Text className={styles.sectionTitle}>{strings.Status}</Text>
           <div className={styles.checkboxGroup}>
             {Object.values(ProcessStatus).map(status => (
               <div key={status} className={styles.checkboxWrapper}>
@@ -194,9 +195,9 @@ export const AdvancedFiltersPanel: React.FC<IAdvancedFiltersPanelProps> = ({
 
         {/* Date Range Filters */}
         <div className={styles.filterSection}>
-          <Text className={styles.sectionTitle}>Last Reviewed Date</Text>
+          <Text className={styles.sectionTitle}>{strings.LastReviewed}</Text>
           <div className={styles.dateInputGroup}>
-            <Label htmlFor="dateFrom">From</Label>
+            <Label htmlFor="dateFrom">{strings.From}</Label>
             <input
               id="dateFrom"
               type="date"
@@ -204,7 +205,7 @@ export const AdvancedFiltersPanel: React.FC<IAdvancedFiltersPanelProps> = ({
               value={filters.dateFrom || ''}
               onChange={(e) => onFiltersChange({ ...filters, dateFrom: e.target.value || null })}
             />
-            <Label htmlFor="dateTo" className={styles.dateLabel}>To</Label>
+            <Label htmlFor="dateTo" className={styles.dateLabel}>{strings.To}</Label>
             <input
               id="dateTo"
               type="date"
@@ -220,7 +221,7 @@ export const AdvancedFiltersPanel: React.FC<IAdvancedFiltersPanelProps> = ({
         {/* Results Summary */}
         <div>
           <Text>
-            Showing <strong>{processCount}</strong> {processCount === 1 ? 'process' : 'processes'}
+            {strings.Showing} <strong>{strings.ProcessesCount.replace('{0}', processCount.toString())}</strong>
           </Text>
         </div>
       </div>

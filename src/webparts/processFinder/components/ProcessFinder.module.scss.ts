@@ -1,15 +1,16 @@
 
 require("./ProcessFinder.module.css");
 const styles = {
-  root: 'root_eff4f844',
-  mainContent: 'mainContent_eff4f844',
-  loadingContainer: 'loadingContainer_eff4f844',
-  skipLink: 'skipLink_eff4f844',
-  srOnly: 'srOnly_eff4f844',
-  skeletonContainer: 'skeletonContainer_eff4f844',
-  skeletonCard: 'skeletonCard_eff4f844',
-  errorMessage: 'errorMessage_eff4f844',
-  retryButton: 'retryButton_eff4f844'
+  root: 'root_27c48775',
+  mainContent: 'mainContent_27c48775',
+  mainContentOneColumn: 'mainContentOneColumn_27c48775',
+  loadingContainer: 'loadingContainer_27c48775',
+  skipLink: 'skipLink_27c48775',
+  srOnly: 'srOnly_27c48775',
+  skeletonContainer: 'skeletonContainer_27c48775',
+  skeletonCard: 'skeletonCard_27c48775',
+  errorMessage: 'errorMessage_27c48775',
+  retryButton: 'retryButton_27c48775'
 };
 
 export default styles;

@@ -9,6 +9,7 @@ import {
   IButtonStyles,
   Persona,
   PersonaSize,
+  useTheme,
 } from "@fluentui/react";
 import { LivePersona } from "@pnp/spfx-controls-react/lib/LivePersona";
 import { ServiceScope } from "@microsoft/sp-core-library";
@@ -17,12 +18,6 @@ import { ProcessUIUtils } from "../../../utils/ProcessUIUtils";
 import * as strings from "ProcessFinderWebPartStrings";
 import styles from './ProcessCard.module.scss';
 
-
-
-const iconButtonStyles: IButtonStyles = {
-  root: { color: "#605e5c" },
-  rootHovered: { color: "#0078d4" },
-};
 
 interface IProcessCardProps {
   process: IProcess;
@@ -60,6 +55,22 @@ export const ProcessCard: React.FC<IProcessCardProps> = ({
   serviceScope,
 }) => {
   const [isHovered, setIsHovered] = React.useState(false);
+  const theme = useTheme();
+
+  const iconButtonStyles: IButtonStyles = {
+    root: { color: theme.palette.neutralSecondary },
+    rootHovered: { color: theme.palette.themePrimary },
+  };
+  const handleKeyDown = (e: React.KeyboardEvent): void => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (bulkSelectionMode) {
+        onCheckboxChange(process.id, !isChecked);
+      } else {
+        onSelect(process);
+      }
+    }
+  };
 
   const getDensityClass = (): string => {
     switch (viewDensity) {
@@ -123,23 +134,21 @@ export const ProcessCard: React.FC<IProcessCardProps> = ({
         onMouseLeave={() => setIsHovered(false)}
         role="button"
         tabIndex={0}
+        onKeyDown={handleKeyDown}
       >
-        {/* Left indicator bar */}
         <div className={`${styles.listItemIndicator} ${getCategoryIndicatorClass(process.category)}`} />
         
-        {/* Checkbox for bulk selection */}
         {bulkSelectionMode && (
           <div className={styles.listItemCheckbox} onClick={(e) => e.stopPropagation()}>
             <Checkbox
               checked={isChecked}
               onChange={(_, checked) => onCheckboxChange(process.id, checked || false)}
+              ariaLabel={strings.SelectProcess}
             />
           </div>
         )}
 
-        {/* Main content area */}
         <div className={styles.listItemMain}>
-          {/* Top row: Title and badges */}
           <div className={styles.listItemHeader}>
             <div className={styles.listItemTitleGroup}>
               <Text className={styles.listItemTitle}>
@@ -156,13 +165,11 @@ export const ProcessCard: React.FC<IProcessCardProps> = ({
             </div>
           </div>
 
-          {/* Bottom row: Summary */}
           <Text className={styles.listItemSummary}>
             {ProcessUIUtils.highlightText(process.summary, searchQuery, styles.highlight)}
           </Text>
         </div>
 
-        {/* Owner column */}
         <div className={styles.listItemOwner} onClick={(e) => e.stopPropagation()}>
           <LivePersona
             upn={process.owner.email}
@@ -179,12 +186,12 @@ export const ProcessCard: React.FC<IProcessCardProps> = ({
           <Text className={styles.listItemOwnerName}>{process.owner.title || process.owner.name}</Text>
         </div>
 
-        {/* Actions column - visible on hover */}
         <div className={`${styles.listItemActions} ${isHovered ? styles.listItemActionsVisible : ""}`}>
           <TooltipHost content={isPinned ? strings.Unpin : strings.Pin}>
             <IconButton
               iconProps={{ iconName: isPinned ? "PinSolidOff12" : "Pin" }}
               styles={iconButtonStyles}
+              ariaLabel={isPinned ? strings.Unpin : strings.Pin}
               onClick={(e) => {
                 e.stopPropagation();
                 onTogglePin(process.id, e as any);
@@ -195,6 +202,7 @@ export const ProcessCard: React.FC<IProcessCardProps> = ({
             <IconButton
               iconProps={{ iconName: isFavorite ? "FavoriteStarFill" : "FavoriteStar" }}
               styles={iconButtonStyles}
+              ariaLabel={isFavorite ? strings.RemoveFromFavorites : strings.AddToFavorites}
               onClick={(e) => {
                 e.stopPropagation();
                 onToggleFavorite(process.id, e as any);
@@ -205,6 +213,7 @@ export const ProcessCard: React.FC<IProcessCardProps> = ({
             <IconButton
               iconProps={{ iconName: "Share" }}
               styles={iconButtonStyles}
+              ariaLabel={strings.ShareLink}
               onClick={(e) => {
                 e.stopPropagation();
                 onShare(process, e as any);
@@ -228,6 +237,7 @@ export const ProcessCard: React.FC<IProcessCardProps> = ({
       }
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onKeyDownCapture={handleKeyDown}
     >
       <DocumentCardDetails>
         <div className={styles.cardHeader}>

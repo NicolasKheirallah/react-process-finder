@@ -17,8 +17,6 @@ export class GraphListProvisioningService {
 
   private getSiteApiPath(hostname: string, sitePath: string): string {
     // Format the site URL for Graph API
-    // For root site collection or empty path, use just hostname
-    // For subsites, use hostname:/sites/sitename:
     return (!sitePath || sitePath === '/')
       ? `/sites/${hostname}`
       : `/sites/${hostname}:${sitePath}:`;
@@ -38,12 +36,10 @@ export class GraphListProvisioningService {
       // For root site, use empty path; otherwise use the server relative URL
       const graphSitePath = sitePath === '/' ? '' : sitePath;
 
-      // Get existing lists
       const existingLists = await this.getExistingLists(client, hostname, graphSitePath);
       const existingListTitles = existingLists.map(l => l.displayName);
 
-      // Provision ProcessCatalog (Create or Update)
-      // This will assume responsibility for checking existence and schema updates
+      // Provision ProcessCatalog
       const catalogLogs = await this.provisionProcessCatalog(client, hostname, graphSitePath);
       results.push(...catalogLogs);
       results.push('✓ ProcessCatalog logic completed');
@@ -96,15 +92,15 @@ export class GraphListProvisioningService {
     }
   }
 
+
+
   private async provisionProcessCatalog(client: MSGraphClientV3, hostname: string, sitePath: string): Promise<string[]> {
     const siteApiPath = this.getSiteApiPath(hostname, sitePath);
     const logs: string[] = [];
 
-    // Check if list exists
     let listId = await this.getListId(client, siteApiPath, 'ProcessCatalog');
 
     if (!listId) {
-      // Create the list
       const listPayload = {
         displayName: 'ProcessCatalog',
         description: 'Process Catalog for Process Finder Web Part',
@@ -122,10 +118,8 @@ export class GraphListProvisioningService {
       listId = listResponse.id;
       logs.push('Created ProcessCatalog list');
 
-      // Wait for list to be ready
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      // Configure list settings (only on create for now, though settings could be synced if robust)
       if (listId) {
         await this.configureListSettings(client, siteApiPath, listId, {
             enableVersioning: true,
@@ -142,6 +136,7 @@ export class GraphListProvisioningService {
     }
 
     if (listId) {
+      // Schema validation logic removed - renaming column to PrimaryActionUrl to avoid conflicts
       // Add columns (Will ensure/add if missing)
       // Note: add*Column methods need to return status to be useful here, but currently they return void.
       // For now, we assume they succeed if no error, but ideally we'd track "Created" vs "Existed".
@@ -155,7 +150,7 @@ export class GraphListProvisioningService {
       await this.addPersonColumn(client, siteApiPath, listId, 'Owner', false);
       await this.addPersonColumn(client, siteApiPath, listId, 'BackupOwner', false);
       await this.addTextColumn(client, siteApiPath, listId, 'PrimaryActionType', false, 255);
-      await this.addTextColumn(client, siteApiPath, listId, 'PrimaryActionLink', false, 255);
+      await this.addHyperlinkColumn(listId, 'PrimaryActionUrl');
       await this.addMultiLineTextColumn(client, siteApiPath, listId, 'SecondaryActions', 4);
       await this.addDateTimeColumn(client, siteApiPath, listId, 'LastReviewedDate');
       await this.addNumberColumn(client, siteApiPath, listId, 'ReviewIntervalDays', 0);
@@ -164,9 +159,11 @@ export class GraphListProvisioningService {
       await this.addMultiLineTextColumn(client, siteApiPath, listId, 'AudienceGroups', 4);
 
       await this.addMultiLineTextColumn(client, siteApiPath, listId, 'ChangeLog', 4);
+      await this.addHyperlinkColumn(listId, 'FlowUrl');
+      await this.addHyperlinkColumn(listId, 'AgentUrl');
 
       
-      // Add Lookup Columns for Integrity
+      
       // Add Lookup Columns for Integrity
       await this.addLookupColumnViaRest(listId, 'ParentProcess', listId, 'Title', false);
       logs.push('Verified/Added ParentProcess Lookup column');
@@ -182,11 +179,9 @@ export class GraphListProvisioningService {
     const siteApiPath = this.getSiteApiPath(hostname, sitePath);
     const logs: string[] = [];
 
-    // Check if list exists
     let listId = await this.getListId(client, siteApiPath, 'ProcessSteps');
 
     if (!listId) {
-      // Create the list
       const listPayload = {
         displayName: 'ProcessSteps',
         description: 'Step-by-step instructions for processes',
@@ -204,10 +199,8 @@ export class GraphListProvisioningService {
       listId = listResponse.id;
       logs.push('Created ProcessSteps list');
 
-      // Wait for list to be ready
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      // Configure list settings
       if (listId) {
         await this.configureListSettings(client, siteApiPath, listId, {
             enableVersioning: true,
@@ -340,8 +333,12 @@ export class GraphListProvisioningService {
   public async deleteColumn(client: MSGraphClientV3, siteApiPath: string, listId: string, columnName: string): Promise<void> {
       try {
           await client.api(`${siteApiPath}/lists/${listId}/columns/${columnName}`).version('v1.0').delete();
-      } catch (e) {
-          // Ignore if not found
+      } catch (e: any) {
+          // Ignore if not found (404)
+          if (e && e.statusCode === 404) {
+              return;
+          }
+          throw e;
       }
   }
 
@@ -440,6 +437,38 @@ export class GraphListProvisioningService {
       }
     };
     await this.postColumn(client, siteApiPath, listId, columnPayload);
+  }
+
+  private async addHyperlinkColumn(listId: string, name: string): Promise<void> {
+    const schemaXml = `<Field Type="URL" Name="${name}" DisplayName="${name}" Format="Hyperlink" />`;
+    const endpoint = `${this.context.pageContext.web.absoluteUrl}/_api/web/lists(guid'${listId}')/fields/createFieldAsXml`;
+    
+    const options: ISPHttpClientOptions = {
+        headers: {
+            'Accept': 'application/json;odata=nometadata',
+            'Content-Type': 'application/json;odata=nometadata',
+            'OData-Version': '3.0'
+        },
+        body: JSON.stringify({
+            parameters: {
+                "SchemaXml": schemaXml
+            }
+        })
+    };
+
+    try {
+        const response = await this.context.spHttpClient.post(endpoint, SPHttpClient.configurations.v1, options);
+        if (!response.ok) {
+            const text = await response.text();
+            if (text.indexOf('already exists') !== -1 || text.indexOf('duplicate') !== -1 || text.indexOf('0x80131904') !== -1) {
+                return;
+            }
+            throw new Error(`Failed to create hyperlink column ${name}: ${text}`);
+        }
+    } catch (e) {
+        console.error(`Error creating hyperlink column ${name}`, e);
+        throw e;
+    }
   }
 
   private async addLookupColumnViaRest(listId: string, name: string, lookupListId: string, lookupFieldName: string, allowMultiple: boolean): Promise<void> {

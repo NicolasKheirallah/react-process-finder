@@ -1,5 +1,5 @@
 import { WebPartContext } from '@microsoft/sp-webpart-base';
-import { MSGraphClientV3 } from '@microsoft/sp-http';
+import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { IProvisioningResult } from '../models/IProvisioningResult';
 import demoData from '../data/demo-data.json';
 
@@ -10,91 +10,28 @@ export class GraphDataImportService {
     this.context = context;
   }
 
-  private async getGraphClient(): Promise<MSGraphClientV3> {
-    return await this.context.msGraphClientFactory.getClient('3');
-  }
-
-  private getSiteApiPath(hostname: string, sitePath: string): string {
-    return (!sitePath || sitePath === '/')
-      ? `/sites/${hostname}`
-      : `/sites/${hostname}:${sitePath}:`;
-  }
-
-  private async getListId(client: MSGraphClientV3, hostname: string, sitePath: string, listName: string): Promise<string | null> {
-    try {
-      const siteApiPath = this.getSiteApiPath(hostname, sitePath);
-      const response = await client
-        .api(`${siteApiPath}/lists`)
-        .version('v1.0')
-        .filter(`displayName eq '${listName}'`)
-        .select('id')
-        .get();
-
-      if (response.value && response.value.length > 0) {
-        return response.value[0].id;
-      }
-      return null;
-    } catch (error) {
-      console.error(`Error getting list ID for ${listName}:`, error);
-      return null;
-    }
-  }
-
-  private async getListColumns(client: MSGraphClientV3, siteApiPath: string, listId: string): Promise<any[]> {
-    try {
-      const response = await client
-        .api(`${siteApiPath}/lists/${listId}/columns`)
-        .version('v1.0')
-        .select('name,displayName')
-        .get();
-
-      return response.value || [];
-    } catch (error) {
-      console.error('Error getting list columns:', error);
-      return [];
-    }
-  }
-
   public async importDemoData(): Promise<IProvisioningResult> {
     const results: string[] = [];
     let processIdMap: { [oldId: number]: number } = {};
 
     try {
-      const client = await this.getGraphClient();
-      const siteUrl = this.context.pageContext.web.absoluteUrl;
-      const hostname = new URL(siteUrl).hostname;
-      const sitePath = this.context.pageContext.web.serverRelativeUrl;
-      const graphSitePath = sitePath === '/' ? '' : sitePath;
-      const siteApiPath = this.getSiteApiPath(hostname, graphSitePath);
+      // 1. Verify Lists Exist
+      const processCatalogUrl = `${this.context.pageContext.web.absoluteUrl}/_api/web/lists/GetByTitle('ProcessCatalog')`;
+      const processStepsUrl = `${this.context.pageContext.web.absoluteUrl}/_api/web/lists/GetByTitle('ProcessSteps')`;
 
-      // Get list IDs
-      const processCatalogId = await this.getListId(client, hostname, graphSitePath, 'ProcessCatalog');
-      const processStepsId = await this.getListId(client, hostname, graphSitePath, 'ProcessSteps');
-
-      if (!processCatalogId) {
+      try {
+        await this.context.spHttpClient.get(processCatalogUrl, SPHttpClient.configurations.v1);
+        await this.context.spHttpClient.get(processStepsUrl, SPHttpClient.configurations.v1);
+        results.push('Found required SharePoint lists');
+      } catch (e) {
         return {
           success: false,
-          message: 'ProcessCatalog list not found. Please provision lists first.',
+          message: 'Required lists not found. Please provision lists first.',
           details: results
         };
       }
 
-      if (!processStepsId) {
-        return {
-          success: false,
-          message: 'ProcessSteps list not found. Please provision lists first.',
-          details: results
-        };
-      }
-
-      results.push('Found required SharePoint lists');
-
-      // Get available columns to ensure we only use fields that exist
-      const catalogColumns = await this.getListColumns(client, siteApiPath, processCatalogId);
-      const catalogColumnNames = catalogColumns.map(c => c.name);
-      results.push(`Found ${catalogColumnNames.length} columns in ProcessCatalog`);
-
-      // Import ProcessCatalog items
+      // 2. Import Processes
       results.push(`Importing ${demoData.processCatalog.length} processes...`);
       let processCount = 0;
 
@@ -104,53 +41,64 @@ export class GraphDataImportService {
           let secondaryActions = process.SecondaryActions;
           if (typeof secondaryActions === 'string') {
             try {
-              // Validate it's valid JSON
               JSON.parse(secondaryActions);
             } catch {
               secondaryActions = '[]';
             }
           }
 
-          // Build payload with only fields that exist in the list
+          // Build payload using standard SharePoint REST format (PascalCase for Hyperlinks)
           const fields: any = {
-            Title: process.Title
+            Title: process.Title,
+            Category: process.Category,
+            Summary: process.Summary,
+            Status: process.Status,
+            Keywords: process.Keywords,
+            Synonyms: process.Synonyms,
+            PrimaryActionType: process.PrimaryActionType || 'External',
+            UsesPerMonth: process.UsesPerMonth,
+            IsFeatured: process.IsFeatured,
+            AudienceGroups: process.AudienceGroups,
+            ChangeLog: process.ChangeLog,
+            // Optional fields
+            SecondaryActions: secondaryActions,
+            LastReviewedDate: process.LastReviewedDate,
+            ReviewIntervalDays: process.ReviewIntervalDays
           };
 
-          // Add optional fields only if they exist
-          if (catalogColumnNames.includes('Category')) fields.Category = process.Category;
-          if (catalogColumnNames.includes('Summary')) fields.Summary = process.Summary;
-          if (catalogColumnNames.includes('Status')) fields.Status = process.Status;
-          if (catalogColumnNames.includes('Keywords')) fields.Keywords = process.Keywords;
-          if (catalogColumnNames.includes('Synonyms')) fields.Synonyms = process.Synonyms;
-          if (catalogColumnNames.includes('PrimaryActionType')) fields.PrimaryActionType = process.PrimaryActionType;
-          if (catalogColumnNames.includes('PrimaryActionLink')) fields.PrimaryActionLink = process.PrimaryActionLink;
-          if (catalogColumnNames.includes('SecondaryActions')) fields.SecondaryActions = secondaryActions;
-          if (catalogColumnNames.includes('LastReviewedDate')) fields.LastReviewedDate = process.LastReviewedDate;
-          if (catalogColumnNames.includes('ReviewIntervalDays')) fields.ReviewIntervalDays = process.ReviewIntervalDays;
-          if (catalogColumnNames.includes('UsesPerMonth')) fields.UsesPerMonth = process.UsesPerMonth;
-          if (catalogColumnNames.includes('IsFeatured')) fields.IsFeatured = process.IsFeatured;
-          if (catalogColumnNames.includes('AudienceGroups')) fields.AudienceGroups = process.AudienceGroups;
-          if (catalogColumnNames.includes('ChangeLog')) fields.ChangeLog = process.ChangeLog;
+          // Handle Hyperlink Columns (PascalCase Keys for SP REST)
+          if (process.PrimaryActionUrl) {
+             fields.PrimaryActionUrl = { Url: process.PrimaryActionUrl, Description: 'Open' };
+          }
+          if ((process as any).FlowUrl) {
+             fields.FlowUrl = { Url: (process as any).FlowUrl, Description: 'Run Flow' };
+          }
+          if ((process as any).AgentUrl) {
+             fields.AgentUrl = { Url: (process as any).AgentUrl, Description: 'Ask Agent' };
+          }
 
+          const response: SPHttpClientResponse = await this.context.spHttpClient.post(
+            `${processCatalogUrl}/items`,
+            SPHttpClient.configurations.v1,
+            {
+              headers: { 
+                'Accept': 'application/json;odata=nometadata',
+                'Content-type': 'application/json;odata=nometadata',
+                'odata-version': ''
+              },
+              body: JSON.stringify(fields)
+            }
+          );
 
-          // Person fields need special handling - they can't be set via Graph API easily
-          // Skip Owner and BackupOwner for now as they require user ID lookups
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`SharePoint REST Error: ${response.statusText} - ${errorText}`);
+          }
 
-          const itemPayload = {
-            fields: fields
-          };
-
-          const response = await client
-            .api(`${siteApiPath}/lists/${processCatalogId}/items`)
-            .version('v1.0')
-            .post(itemPayload);
-
-          // Map the demo process ID (index) to the SharePoint item ID
-          processIdMap[processCount] = parseInt(response.id);
+          const createdItem = await response.json();
+          processIdMap[processCount] = createdItem.Id; // Mapping Index -> SHAREPOINT ID
           processCount++;
 
-          // Add a small delay to avoid throttling
-          await new Promise(resolve => setTimeout(resolve, 100));
         } catch (error) {
           results.push(`⚠ Failed to import process: ${process.Title} - ${error.message}`);
         }
@@ -158,42 +106,40 @@ export class GraphDataImportService {
 
       results.push(`✓ Imported ${processCount} processes`);
 
-      // Link Hierarchy (Parent/Child) & Related Processes
+      // 3. Link Relationships (Parent/Child + Related)
       results.push('Linking parent/child relationships and related processes...');
       let linkCount = 0;
-      let hierarchyIndex = 0;
       
       // Create Title -> ID map for resolving related processes by name
       const titleToIdMap: { [title: string]: number } = {};
-      processCount = 0;
+      let pIndex = 0;
       for (const process of demoData.processCatalog) {
-          const id = processIdMap[processCount];
+          const id = processIdMap[pIndex];
           if (id && process.Title) {
               titleToIdMap[process.Title.trim()] = id;
           }
-          processCount++;
+          pIndex++;
       }
 
-      hierarchyIndex = 0;
+      let hierarchyIndex = 0;
       for (const process of demoData.processCatalog) {
         const childId = processIdMap[hierarchyIndex];
         const parentIdRef = (process as any).ParentId;
         const relatedRef = process.RelatedProcesses;
         
         let shouldUpdate = false;
-        let updatePayload: any = { fields: {} };
+        let updateFields: any = {};
 
-        // 1. Handle Parent Link
+        // Link Parent
         if (parentIdRef !== undefined && parentIdRef !== null) {
           const parentId = processIdMap[parentIdRef]; 
-          
           if (childId && parentId) {
-             updatePayload.fields.ParentProcessLookupId = parentId; // Set Lookup
+             updateFields.ParentProcessLookupId = parentId; 
              shouldUpdate = true;
           }
         }
         
-        // 2. Handle Related Processes (Resolve Names to IDs)
+        // Link Related (Multi-Lookup)
         if (relatedRef && typeof relatedRef === 'string') {
             const relatedNames = relatedRef.split(/[;,]+/).map(s => s.trim()).filter(s => s);
             const relatedIds: number[] = [];
@@ -204,19 +150,27 @@ export class GraphDataImportService {
             }
             
             if (relatedIds.length > 0) {
-                // Update Multi-Lookup
-                updatePayload.fields['RelatedProcessLookups@odata.type'] = 'Collection(Edm.Int32)';
-                updatePayload.fields.RelatedProcessLookups = relatedIds;
+                updateFields.RelatedProcessLookupsId = { results: relatedIds }; // POST/PATCH format for multi-lookup
                 shouldUpdate = true;
             }
         }
 
         if (shouldUpdate && childId) {
             try {
-              await client
-                .api(`${siteApiPath}/lists/${processCatalogId}/items/${childId}`)
-                .version('v1.0')
-                .patch(updatePayload);
+              // Using POST to 'validateUpdateListItem' or MERGE is standard, 
+              // but standard PATCH on /items(id) works for modern lists
+              await this.context.spHttpClient.post(
+                `${processCatalogUrl}/items(${childId})`,
+                SPHttpClient.configurations.v1,
+                {
+                    headers: {
+                        'X-HTTP-Method': 'MERGE',
+                        'If-Match': '*',
+                        'Content-type': 'application/json;odata=nometadata'
+                    },
+                    body: JSON.stringify(updateFields)
+                }
+              );
               linkCount++;
             } catch(e) {
               console.warn(`Failed to link relationships for process ${hierarchyIndex}`, e);
@@ -226,13 +180,12 @@ export class GraphDataImportService {
       }
       results.push(`✓ Linked relationships for ${linkCount} processes`);
 
-      // Import ProcessSteps items
+      // 4. Import Steps
       results.push(`Importing ${demoData.processSteps.length} process steps...`);
       let stepCount = 0;
 
       for (const step of demoData.processSteps) {
         try {
-          // Map the ProcessId from demo data to actual SharePoint item ID
           const actualProcessId = processIdMap[step.ProcessId];
 
           if (!actualProcessId) {
@@ -240,24 +193,27 @@ export class GraphDataImportService {
             continue;
           }
 
-          const itemPayload = {
-            fields: {
+          const stepPayload = {
               ProcessId: actualProcessId,
               StepNumber: step.StepNumber,
-              StepTitle: step.StepTitle,
+              StepTitle: step.StepTitle, // Ensure this matches internal name
+              Title: step.StepTitle, // Title is required usually
               StepHint: step.StepHint
-            }
           };
 
-          await client
-            .api(`${siteApiPath}/lists/${processStepsId}/items`)
-            .version('v1.0')
-            .post(itemPayload);
+          await this.context.spHttpClient.post(
+            `${processStepsUrl}/items`,
+            SPHttpClient.configurations.v1,
+            {
+                headers: {
+                    'Accept': 'application/json;odata=nometadata',
+                    'Content-type': 'application/json;odata=nometadata'
+                },
+                body: JSON.stringify(stepPayload)
+            }
+          );
 
           stepCount++;
-
-          // Add a small delay to avoid throttling
-          await new Promise(resolve => setTimeout(resolve, 100));
         } catch (error) {
           results.push(`⚠ Failed to import step: ${step.StepTitle} - ${error.message}`);
         }

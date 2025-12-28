@@ -45,7 +45,14 @@ export const ProcessFinderHeader: React.FC<IProcessFinderHeaderProps> = ({ state
       checked: state.viewMode === 'list',
       onClick: () => { void actions.handleViewModeChange('list'); }
     },
-    { key: 'divider', itemType: 1 }, // Divider
+    { key: 'divider1', itemType: 1 }, // Divider
+    {
+      key: 'densityHeader',
+      text: 'Density',
+      itemType: 0,
+      disabled: true,
+      style: { fontWeight: 600 }
+    },
     {
       key: 'compact',
       text: strings.Compact,
@@ -66,6 +73,38 @@ export const ProcessFinderHeader: React.FC<IProcessFinderHeaderProps> = ({ state
       canCheck: true,
       checked: state.viewDensity === 'cozy',
       onClick: () => { void actions.handleDensityChange('cozy'); }
+    },
+    { key: 'divider2', itemType: 1 }, // Divider
+    {
+      key: 'columnsHeader',
+      text: 'Grid Columns',
+      itemType: 0,
+      disabled: true,
+      style: { fontWeight: 600 }
+    },
+    {
+      key: 'columnsAuto',
+      text: 'Auto (fill space)',
+      canCheck: true,
+      checked: state.gridColumns === 'auto',
+      onClick: () => { actions.handleGridColumnsChange('auto'); },
+      disabled: state.viewMode !== 'grid'
+    },
+    {
+      key: 'columns1',
+      text: '1 Column',
+      canCheck: true,
+      checked: state.gridColumns === '1',
+      onClick: () => { actions.handleGridColumnsChange('1'); },
+      disabled: state.viewMode !== 'grid'
+    },
+    {
+      key: 'columns2',
+      text: '2 Columns',
+      canCheck: true,
+      checked: state.gridColumns === '2',
+      onClick: () => { actions.handleGridColumnsChange('2'); },
+      disabled: state.viewMode !== 'grid'
     }
   ];
 

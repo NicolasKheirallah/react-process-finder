@@ -282,7 +282,7 @@ export class OneDrivePreferencesService {
   /**
    * Add recently viewed
    */
-  public static async addRecentlyViewed(context: WebPartContext, processId: number): Promise<void> {
+  public static async addRecentlyViewed(context: WebPartContext, processId: number): Promise<number[]> {
     const preferences = await this.loadPreferences(context);
 
     // Remove if already exists
@@ -295,6 +295,7 @@ export class OneDrivePreferencesService {
     preferences.recentlyViewedProcessIds = preferences.recentlyViewedProcessIds.slice(0, 10);
 
     await this.savePreferences(context, preferences);
+    return preferences.recentlyViewedProcessIds;
   }
 
   /**

@@ -16,7 +16,41 @@ declare interface IProcessFinderWebPartStrings {
   EnableDeepLinkingFieldLabel: string;
   CacheDurationFieldLabel: string;
   LanguageFieldLabel: string;
+  LanguageFieldLabel: string;
+  
+  // New Property Pane Groups
+  SetupGroupName: string;
+  FeatureTogglesGroupName: string;
+  DisplaySettingsGroupName: string;
+  ThemeColorsGroupName: string;
 
+  // Setup Fields
+  ProvisionButtonLabel: string;
+  ImportButtonLabel: string;
+
+  // Feature Toggles Fields
+  EnableCommandPaletteLabel: string;
+  EnableBulkOperationsLabel: string;
+  EnableRecentlyViewedLabel: string;
+  EnablePinnedProcessesLabel: string;
+
+  // Display Settings Fields
+  DefaultPageSizeLabel: string;
+  MaxRecentItemsLabel: string;
+  DefaultViewModeLabel: string;
+  DefaultViewDensityLabel: string;
+  GridColumnsLabel: string;
+  SearchDebounceMsLabel: string;
+
+  // Theme Colors Fields
+  PrimaryColorLabel: string;
+  PrimaryColorDesc: string;
+  BackgroundColorLabel: string;
+  BackgroundColorDesc: string;
+  CardBackgroundColorLabel: string;
+  CardBackgroundColorDesc: string;
+  HeaderTextColorLabel: string;
+  HeaderTextColorDesc: string;
   // UI Labels
   AppName: string;
   SearchPlaceholder: string;
@@ -91,7 +125,6 @@ declare interface IProcessFinderWebPartStrings {
   Popular: string;
   ParentProcess: string;
   SubProcesses: string;
-  RelatedProcesses: string;
   VersionHistory: string;
 
   // Actions
@@ -105,6 +138,118 @@ declare interface IProcessFinderWebPartStrings {
   ReportOutdated: string;
   RequestUpdate: string;
   Close: string;
+  NoConfiguredProcesses: string;
+  AddProcess: string;
+  ImportCsv: string;
+  EditProcess: string;
+  DeleteProcess: string;
+  DeleteProcessCount: string;
+  ProcessesSelected: string;
+  ProcessSelected: string;
+  EditModeMessage: string;
+  ResetFilters: string;
+  ApplyFilters: string;
+  QuickFilters: string;
+  ShowFavoritesOnly: string;
+  ShowFeaturedOnly: string;
+  From: string;
+  To: string;
+
+  // Dialog Common
+  Cancel: string;
+  Save: string;
+  Saving: string;
+  Import: string;
+  
+  // Delete Dialog
+  DeleteConfirmTitle: string;
+  DeleteConfirmSubtitleSingle: string;
+  DeleteConfirmSubtitleMulti: string;
+  DeleteConfirmMessage: string;
+  Deleting: string;
+  DeleteFail: string;
+  
+  // Import Dialog
+  ImportTitle: string;
+  ImportSubtitle: string;
+  DownloadTemplate: string;
+  ImportPreview: string;
+  Importing: string;
+  ImportComplete: string;
+  
+  // Process Form
+  CreateProcessTitle: string;
+  EditProcessTitle: string;
+  CreateProcessSubtitle: string;
+  EditProcessSubtitle: string;
+  TitleLabel: string;
+  TitlePlaceholder: string;
+  TitleDesc: string;
+  SummaryLabel: string;
+  SummaryPlaceholder: string;
+  KeywordsLabel: string;
+  KeywordsPlaceholder: string;
+  KeywordsDesc: string;
+  ChangelogLabel: string;
+  VersionCommentLabel: string;
+  ChangelogPlaceholder: string;
+  StepsTab: string;
+  HierarchyTab: string;
+  SettingsTab: string;
+  DetailsTab: string;
+  AddStep: string;
+  StepTitle: string;
+  StepHint: string;
+  LinkToChild: string;
+  FeaturedProcessLabel: string;
+  ActionUrl: string;
+  ButtonLabel: string;
+  AutomationTriggers: string;
+  PowerAutomateUrl: string;
+  CopilotAgentUrl: string;
+  NewCategoryName: string;
+  Add: string;
+
+  ActionOpenLink: string;
+  ActionFillForm: string;
+  ActionCreateTicket: string;
+  ActionViewDetails: string;
+  UsagePerMonth: string;
+  RecentUpdatesLabel: string; // Recent Updates
+
+  // Flow & Agent Triggers
+  AskAgent: string;
+  RunFlow: string;
+  OpenDocument: string;
+  OpenList: string;
+  OpenTicket: string;
+  Open: string;
+  FlowTriggeredSuccess: string;
+  FlowTriggeredError: string;
+  FlowStatusError: string; // New
+  TriggeringFlow: string;
+
+  // Process Detail Panel
+  ChangeHistory: string;
+  LoadingHistory: string;
+  StepLoadError: string;
+  VersionHistoryEntry: string; // v{0} • {1} by {2}
+
+  // Process Finder Web Part
+  StatusUpdatingSchema: string;
+  StatusSchemaUpdated: string;
+  StatusSchemaFixFailed: string;
+  FixSchema: string;
+  FixingSchema: string;
+  Retry: string;
+  ErrorLoadingProcessesTitle: string;
+  SchemaErrorDiagnostics: string;
+  
+  // Property Pane Options
+  OptionAll: string;
+  OptionAuto: string;
+  OptionEnglish: string;
+  OptionSwedish: string;
 
   // Feedback
   WasThisHelpful: string;

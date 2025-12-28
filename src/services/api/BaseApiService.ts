@@ -64,13 +64,28 @@ export class BaseApiService {
     const url = endpoint.startsWith('http') ? endpoint : `${this.siteUrl}${endpoint}`;
     
     try {
+      const defaultOptions: ISPHttpClientOptions = {
+
+      };
+
       const response: SPHttpClientResponse = await this.context.spHttpClient.get(
         url,
         SPHttpClient.configurations.v1,
-        options
+        { ...defaultOptions, ...options }
       );
 
       if (!response.ok) {
+        if (response.status === 429) {
+             const retryAfter = response.headers.get('Retry-After');
+             console.warn(`Throttled by SharePoint. Retry after ${retryAfter || 'unknown'} seconds.`);
+             throw new ApiError(
+                `Too Many Requests. Please try again in ${retryAfter || 60} seconds.`,
+                429,
+                { retryAfter: retryAfter ? parseInt(retryAfter, 10) : 60 }
+             );
+        }
+
+        console.error(`API Error for ${url}: ${response.status} ${response.statusText}`);
         throw new ApiError(
           `HTTP ${response.status}: ${response.statusText}`,
           response.status
@@ -92,10 +107,9 @@ export class BaseApiService {
     const url = endpoint.startsWith('http') ? endpoint : `${this.siteUrl}${endpoint}`;
     
     const defaultOptions: ISPHttpClientOptions = {
-      headers: {
-        'Accept': 'application/json;odata=nometadata',
-        'Content-type': 'application/json;odata=nometadata'
-      },
+        headers: {
+          'Content-type': 'application/json'
+        },
       body: JSON.stringify(body)
     };
 
@@ -116,6 +130,75 @@ export class BaseApiService {
       // Some POST requests may not return content
       const text = await response.text();
       return text ? JSON.parse(text) as T : {} as T;
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(error instanceof Error ? error.message : 'Unknown error');
+    }
+  }
+
+  /**
+   * Perform a PATCH request (for updates)
+   */
+  protected async patch<T>(endpoint: string, body: unknown, options?: Partial<ISPHttpClientOptions>): Promise<T> {
+    const url = endpoint.startsWith('http') ? endpoint : `${this.siteUrl}${endpoint}`;
+    
+    const defaultOptions: ISPHttpClientOptions = {
+        headers: {
+          'Content-type': 'application/json',
+          'X-HTTP-Method': 'MERGE',
+          'If-Match': '*'
+        },
+      body: JSON.stringify(body)
+    };
+
+    try {
+      const response: SPHttpClientResponse = await this.context.spHttpClient.post(
+        url,
+        SPHttpClient.configurations.v1,
+        { ...defaultOptions, ...options }
+      );
+
+      if (!response.ok) {
+        throw new ApiError(
+          `HTTP ${response.status}: ${response.statusText}`,
+          response.status
+        );
+      }
+
+      const text = await response.text();
+      return text ? JSON.parse(text) as T : {} as T;
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(error instanceof Error ? error.message : 'Unknown error');
+    }
+  }
+
+  /**
+   * Perform a DELETE request
+   */
+  protected async deleteRequest(endpoint: string, options?: Partial<ISPHttpClientOptions>): Promise<void> {
+    const url = endpoint.startsWith('http') ? endpoint : `${this.siteUrl}${endpoint}`;
+    
+    const defaultOptions: ISPHttpClientOptions = {
+      headers: {
+        'X-HTTP-Method': 'DELETE',
+        'If-Match': '*'
+      }
+    };
+
+    try {
+      const response: SPHttpClientResponse = await this.context.spHttpClient.post(
+        url,
+        SPHttpClient.configurations.v1,
+        { ...defaultOptions, ...options }
+      );
+
+      if (!response.ok) {
+        throw new ApiError(
+          `HTTP ${response.status}: ${response.statusText}`,
+          response.status
+        );
+      }
     } catch (error) {
       if (error instanceof ApiError) throw error;
       throw new ApiError(error instanceof Error ? error.message : 'Unknown error');

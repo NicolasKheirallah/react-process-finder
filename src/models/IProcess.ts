@@ -68,6 +68,8 @@ export interface IProcess {
   steps?: IProcessStep[];
   parentId?: number;
   subProcesses?: IProcess[];
+  flowUrl?: string;  // Power Automate Flow HTTP trigger URL
+  agentUrl?: string; // Copilot Agent or AI agent URL
 }
 
 export interface IFeedback {
@@ -99,4 +101,57 @@ export interface IProcessFilters {
   showMostUsedOnly: boolean;
   searchQuery: string;
   sortBy: SortOption;
+}
+export interface ISPUser {
+  Id: number;
+  Title: string;
+  EMail: string;
+}
+
+export interface ISPLookup {
+  Id: number;
+  Title?: string;
+}
+
+export interface ISPProcessItem {
+  Id: number;
+  Title: string;
+  Category: string;
+  Summary?: string;
+  Owner?: ISPUser; // Expand
+  Author?: ISPUser; // Expand
+  BackupOwner?: ISPUser; // Expand
+  Keywords?: string;
+  Synonyms?: string;
+  PrimaryActionType?: string;
+  PrimaryActionUrl?: { Url: string };
+  SecondaryActions?: string; // JSON
+  LastReviewedDate?: string;
+  ReviewIntervalDays?: number;
+  UsesPerMonth?: number;
+  IsFeatured?: boolean;
+  AudienceGroups?: string;
+  Status?: string;
+  ParentProcess?: ISPLookup; // Expand
+  RelatedProcessLookups?: ISPLookup[]; // Expand
+  Created?: string;
+  Modified?: string;
+  ChangeLog?: string;
+  FlowUrl?: string;
+  AgentUrl?: string;
+}
+
+export interface ISPProcessStepItem {
+  Id: number;
+  StepNumber: number;
+  StepTitle: string;
+  StepHint?: string;
+  ProcessId?: number; // Plain number column
+  Process?: { Id: number }; // Lookup column
+}
+
+export interface ISPEffectiveBasePermissions {
+  High: number;
+  Low: number;
+  EffectiveBasePermissions?: ISPEffectiveBasePermissions; // For nested structure
 }

@@ -3,7 +3,7 @@
   flex-direction: column;
   min-height: 400px;
   max-height: calc(100vh - 100px);
-  background-color: #f3f2f1;
+  background-color: var(--pf-background-color, #f3f2f1);
   overflow: hidden;
   font-family: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
 }
@@ -22,6 +22,14 @@
   }
 }
 
+.mainContentOneColumn {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  flex: 1;
+  overflow: hidden;
+}
+
 .loadingContainer {
   display: flex;
   flex-direction: column;
@@ -35,7 +43,7 @@
   position: absolute;
   top: -40px;
   left: 0;
-  background-color: #0078d4;
+  background-color: var(--pf-primary-color, #0078d4);
   color: #ffffff;
   padding: 8px 16px;
   z-index: 100;

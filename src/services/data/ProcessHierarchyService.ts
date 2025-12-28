@@ -113,9 +113,13 @@ export class ProcessHierarchyService {
   public getAllDescendants(processId: number, allProcesses: IProcess[]): IProcess[] {
     const descendants: IProcess[] = [];
     const queue = allProcesses.filter(p => p.parentId === processId);
+    const visited = new Set<number>();
 
     while (queue.length > 0) {
       const process = queue.shift()!;
+      if (visited.has(process.id)) continue;
+      visited.add(process.id);
+
       descendants.push(process);
       const children = allProcesses.filter(p => p.parentId === process.id);
       queue.push(...children);

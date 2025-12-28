@@ -17,7 +17,41 @@ define([], function() {
     EnableDeepLinkingFieldLabel: "Enable Deep Linking",
     CacheDurationFieldLabel: "Cache Duration (minutes)",
     LanguageFieldLabel: "Language",
+    LanguageFieldLabel: "Language",
 
+    // New Property Pane Groups
+    SetupGroupName: "Setup",
+    FeatureTogglesGroupName: "Feature Toggles",
+    DisplaySettingsGroupName: "Display Settings",
+    ThemeColorsGroupName: "Theme Colors",
+
+    // Setup Fields
+    ProvisionButtonLabel: "Generate SharePoint Lists",
+    ImportButtonLabel: "Import Sample Data",
+
+    // Feature Toggles Fields
+    EnableCommandPaletteLabel: "Enable Command Palette (Cmd+K)",
+    EnableBulkOperationsLabel: "Enable Bulk Operations",
+    EnableRecentlyViewedLabel: "Show Recently Viewed Section",
+    EnablePinnedProcessesLabel: "Enable Pinned Processes",
+
+    // Display Settings Fields
+    DefaultPageSizeLabel: "Default Page Size",
+    MaxRecentItemsLabel: "Max Recent Items",
+    DefaultViewModeLabel: "Default View Mode",
+    DefaultViewDensityLabel: "Default View Density",
+    GridColumnsLabel: "Grid Columns",
+    SearchDebounceMsLabel: "Search Debounce (ms)",
+
+    // Theme Colors Fields
+    PrimaryColorLabel: "Primary Color",
+    PrimaryColorDesc: "Accent color for links/buttons (e.g., #0078d4). Leave empty to use SharePoint theme.",
+    BackgroundColorLabel: "Background Color",
+    BackgroundColorDesc: "Main background color (e.g., #f3f2f1). Leave empty for default.",
+    CardBackgroundColorLabel: "Card Background",
+    CardBackgroundColorDesc: "Process card background (e.g., #ffffff). Leave empty for default.",
+    HeaderTextColorLabel: "Header Text Color",
+    HeaderTextColorDesc: "Color for section headers (e.g., #323130). Leave empty for default.",
     // UI Labels
     AppName: "Process Finder",
     SearchPlaceholder: "Search for a process...",
@@ -92,7 +126,6 @@ define([], function() {
     Popular: "Popular",
     ParentProcess: "Parent Process",
     SubProcesses: "Sub-Processes",
-    RelatedProcesses: "Related Processes",
     VersionHistory: "Version History",
 
     // Actions
@@ -106,6 +139,118 @@ define([], function() {
     ReportOutdated: "Report Outdated",
     RequestUpdate: "Request Update",
     Close: "Close",
+    NoConfiguredProcesses: "There are no processes configured yet",
+    AddProcess: "Add Process",
+    ImportCsv: "Import CSV",
+    EditProcess: "Edit",
+    DeleteProcess: "Delete",
+    DeleteProcessCount: "Delete ({0})",
+    ProcessesSelected: "{0} process(es) selected",
+    ProcessSelected: "Selected: {0}",
+    EditModeMessage: "You can add, edit, and delete processes while in edit mode.",
+    ResetFilters: "Reset Filters",
+    ApplyFilters: "Apply Filters",
+    QuickFilters: "Quick Filters",
+    ShowFavoritesOnly: "Show favorites only",
+    ShowFeaturedOnly: "Show featured only",
+    From: "From",
+    To: "To",
+
+    // Dialog Common
+    Cancel: "Cancel",
+    Save: "Save",
+    Saving: "Saving...",
+    Import: "Import",
+    Add: "Add",
+    
+    // Delete Dialog
+    DeleteConfirmTitle: "Delete Process",
+    DeleteConfirmSubtitleSingle: "Are you sure you want to delete \"{0}\"?",
+    DeleteConfirmSubtitleMulti: "Are you sure you want to delete these {0} processes?",
+    DeleteConfirmMessage: "This action cannot be undone. The items will be permanently removed.",
+    Deleting: "Deleting...",
+    DeleteFail: "Failed to delete process",
+    
+    // Import Dialog
+    ImportTitle: "Import Processes from CSV",
+    ImportSubtitle: "Upload a CSV file to bulk import processes.",
+    DownloadTemplate: "Download CSV template",
+    ImportPreview: "Preview ({0} processes)",
+    Importing: "Importing processes...",
+    ImportComplete: "Import complete: {0} succeeded, {1} failed",
+    
+    // Process Form
+    CreateProcessTitle: "Create New Process",
+    EditProcessTitle: "Edit Process",
+    CreateProcessSubtitle: "Add a new process to your organization's catalog",
+    EditProcessSubtitle: "Editing \"{0}\"",
+    TitleLabel: "Process Title",
+    TitlePlaceholder: "Enter a descriptive title",
+    TitleDesc: "A clear, concise name that describes the process",
+    SummaryLabel: "Summary",
+    SummaryPlaceholder: "Describe what this process does and when to use it",
+    KeywordsLabel: "Keywords",
+    KeywordsPlaceholder: "password, reset, IT support",
+    KeywordsDesc: "Comma-separated terms to help users find this process",
+    ChangelogLabel: "Changelog Entry",
+    VersionCommentLabel: "Version Comment",
+    ChangelogPlaceholder: "Describe what changes you made",
+    StepsTab: "Steps",
+    HierarchyTab: "Hierarchy",
+    SettingsTab: "Settings",
+    DetailsTab: "Details",
+    AddStep: "Add Step",
+    StepTitle: "Step title (e.g., 'Log into the system')",
+    StepHint: "Additional hints or details (optional)",
+    LinkToChild: "Link to child process (optional)",
+    FeaturedProcessLabel: "Featured Process",
+    ActionUrl: "Action URL",
+    ButtonLabel: "Button Label",
+    AutomationTriggers: "Automation Triggers",
+    PowerAutomateUrl: "Power Automate Flow URL",
+    CopilotAgentUrl: "Copilot Agent URL",
+    NewCategoryName: "New Category Name",
+    
+    ActionOpenLink: "Open Link",
+    ActionFillForm: "Fill Form",
+    ActionCreateTicket: "Create Ticket",
+    ActionViewDetails: "View Details",
+    UsagePerMonth: "Used {0} times/month",
+    RecentUpdatesLabel: "Recent Updates",
+
+    // Flow & Agent Triggers
+    AskAgent: "Ask Agent",
+    RunFlow: "Run Flow",
+    OpenDocument: "Open Document",
+    OpenList: "Open List",
+    OpenTicket: "Open Ticket",
+    Open: "Open",
+    FlowTriggeredSuccess: "Flow triggered successfully",
+    FlowTriggeredError: "Failed to trigger flow",
+    FlowStatusError: "Flow returned status {0}",
+    TriggeringFlow: "Triggering flow...",
+
+    // Process Detail Panel
+    ChangeHistory: "Change History",
+    LoadingHistory: "Loading history...",
+    StepLoadError: "Unable to load steps. Please try again.",
+    VersionHistoryEntry: "v{0} • {1} by {2}",
+
+    // Process Finder Web Part
+    StatusUpdatingSchema: "Updating SharePoint lists...",
+    StatusSchemaUpdated: "Schema updated! Reloading...",
+    StatusSchemaFixFailed: "Fix failed: {0}",
+    FixSchema: "Fix Schema",
+    FixingSchema: "Fixing...",
+    Retry: "Try again",
+    ErrorLoadingProcessesTitle: "Unable to load processes",
+    SchemaErrorDiagnostics: "Diagnostics: It seems like the SharePoint list schema is missing required columns.",
+    
+    // Property Pane Options
+    OptionAll: "All",
+    OptionAuto: "Auto-detect",
+    OptionEnglish: "English",
+    OptionSwedish: "Svenska",
 
     // Feedback
     WasThisHelpful: "Was this helpful?",

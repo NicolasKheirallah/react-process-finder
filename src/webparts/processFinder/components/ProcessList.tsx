@@ -1,12 +1,20 @@
 import * as React from 'react';
-import { Text, DefaultButton, Icon } from '@fluentui/react';
+import {
+  Shimmer,
+  ShimmerElementType
+} from '@fluentui/react/lib/Shimmer';
+import { DefaultButton, PrimaryButton } from '@fluentui/react/lib/Button';
+import { MessageBar, MessageBarType } from '@fluentui/react/lib/MessageBar';
+import { Icon } from '@fluentui/react/lib/Icon';
+import { Text } from '@fluentui/react/lib/Text';
 import { IProcessFinderState, useProcessFinder } from '../hooks/useProcessFinder';
 import { ProcessCard } from './ProcessCard';
-import { Pagination } from './Pagination';
-import { ServiceScope } from '@microsoft/sp-core-library';
+import { ServiceScope, DisplayMode } from '@microsoft/sp-core-library';
 import { ProcessCategory } from '../../../models/IProcess';
-import { ErrorBoundary, CardErrorFallback } from '../../../components/ErrorBoundary';
+import { ErrorBoundary } from '../../../components/ErrorBoundary';
+import { CardErrorFallback } from './CardErrorFallback';
 import styles from './ProcessList.module.scss';
+import * as strings from 'ProcessFinderWebPartStrings';
 
 
 
@@ -14,18 +22,68 @@ interface IProcessListProps {
   state: IProcessFinderState;
   actions: ReturnType<typeof useProcessFinder>['actions'];
   serviceScope: ServiceScope;
+  enableRecentlyViewed?: boolean;
+  enablePinnedProcesses?: boolean;
+  maxRecentItems?: number;
+  onAddProcess?: () => void;
+  displayMode?: DisplayMode;
+  hasMore?: boolean;
+  onLoadMore?: () => void;
 }
 
-export const ProcessList: React.FC<IProcessListProps> = ({ state, actions, serviceScope }) => {
+export const ProcessList: React.FC<IProcessListProps> = ({ 
+  state, 
+  actions, 
+  serviceScope,
+  enablePinnedProcesses = true, 
+  enableRecentlyViewed = true, 
+  maxRecentItems = 5,
+  onAddProcess,
+  displayMode,
+  hasMore,
+  onLoadMore
+}) => {
+  const getGridStyle = (): React.CSSProperties | undefined => {
+    if (state.viewMode !== 'grid') return undefined;
+
+    if (state.gridColumns && state.gridColumns !== 'auto') {
+      const colCount = parseInt(state.gridColumns, 10);
+      if (!isNaN(colCount) && colCount > 0) {
+        return { gridTemplateColumns: `repeat(${colCount}, 1fr)` };
+      }
+    }
+    
+    return undefined;
+  };
+
+  if (state.loading) {
+    return (
+      <div className={styles.listPanel}>
+        <div style={{ padding: '12px' }}>
+          <Shimmer shimmerElements={[
+            { type: ShimmerElementType.line, height: 200, width: '100%' },
+            { type: ShimmerElementType.gap, height: 20, width: '100%' },
+            { type: ShimmerElementType.line, height: 200, width: '100%' }
+          ]} />
+        </div>
+      </div>
+    );
+  }
+
+  if (state.error) {
+    return (
+      <div className={styles.listPanel}>
+        <MessageBar messageBarType={MessageBarType.error}>
+          {state.error}
+        </MessageBar>
+      </div>
+    );
+  }
   const pinnedProcesses = state.filteredProcesses.filter(p => state.pinnedProcesses.includes(p.id));
   const regularProcesses = state.filteredProcesses.filter(p => !state.pinnedProcesses.includes(p.id));
 
-  // Paginate regular processes
-  const startIndex = (state.currentPage - 1) * state.pageSize;
-  const endIndex = startIndex + state.pageSize;
-  const paginatedProcesses = regularProcesses.slice(startIndex, endIndex);
+  const paginatedProcesses = regularProcesses;
 
-  // Show empty state when no results
   if (state.filteredProcesses.length === 0) {
     const hasActiveFilters = state.searchQuery.trim() !== '' || 
                             state.category !== ProcessCategory.All || 
@@ -37,14 +95,14 @@ export const ProcessList: React.FC<IProcessListProps> = ({ state, actions, servi
     return (
       <div className={styles.listPanel}>
         <div className={styles.emptySearchState}>
-          <Icon iconName="Search" className={styles.emptySearchIcon} />
+          <Icon iconName="Search" className={styles.emptySearchIcon} role="presentation" aria-hidden="true" />
           <Text className={styles.emptySearchTitle}>
-            {hasActiveFilters ? 'No matching processes found' : 'No processes available'}
+            {hasActiveFilters ? strings.NoProcessesFound : strings.NoProcessesFound}
           </Text>
           <Text className={styles.emptySearchText}>
             {hasActiveFilters 
-              ? 'Try adjusting your search or filter criteria'
-              : 'There are no processes configured yet'}
+              ? strings.NoProcessesFoundMessage
+              : strings.NoConfiguredProcesses}
           </Text>
           {hasActiveFilters && (
             <DefaultButton 
@@ -64,29 +122,36 @@ export const ProcessList: React.FC<IProcessListProps> = ({ state, actions, servi
               Clear all filters
             </DefaultButton>
           )}
+          {!hasActiveFilters && displayMode === DisplayMode.Edit && onAddProcess && (
+             <PrimaryButton 
+               iconProps={{ iconName: 'Add' }}
+               onClick={onAddProcess}
+               styles={{ root: { marginTop: 16 } }}
+             >
+               Create First Process
+             </PrimaryButton>
+          )}
         </div>
       </div>
     );
   }
 
-  // Get recently viewed processes (only show when not actively searching)
-  const recentlyViewedProcesses = state.searchQuery.trim() === '' 
+  const recentlyViewedProcesses = enableRecentlyViewed && state.searchQuery.trim() === '' 
     ? state.recentlyViewedProcessIds
-        .slice(0, 5)
+        .slice(0, maxRecentItems)
         .map(id => state.processes.find(p => p.id === id))
         .filter((p): p is typeof p & object => p !== undefined)
     : [];
 
   return (
     <div className={styles.listPanel}>
-       {/* Recently Viewed Section - only show when not searching */}
        {recentlyViewedProcesses.length > 0 && (
          <div className={styles.pinnedSection}>
            <div className={styles.sectionHeader}>
              <Text className={styles.sectionTitle}>Recently Viewed</Text>
              <Text className={styles.sectionCount}>({recentlyViewedProcesses.length})</Text>
            </div>
-           <div className={state.viewMode === 'grid' ? styles.processGrid : styles.processList}>
+           <div className={state.viewMode === 'grid' ? styles.processGrid : styles.processList} style={getGridStyle()}>
              {recentlyViewedProcesses.map(process => (
                <ErrorBoundary key={`recent-${process.id}`} fallback={<CardErrorFallback />}>
                  <ProcessCard
@@ -112,13 +177,13 @@ export const ProcessList: React.FC<IProcessListProps> = ({ state, actions, servi
          </div>
        )}
 
-       {pinnedProcesses.length > 0 && (
+       {enablePinnedProcesses && pinnedProcesses.length > 0 && (
          <div className={styles.pinnedSection}>
            <div className={styles.sectionHeader}>
              <Text className={styles.sectionTitle}>Pinned Processes</Text>
              <Text className={styles.sectionCount}>({pinnedProcesses.length})</Text>
            </div>
-           <div className={state.viewMode === 'grid' ? styles.processGrid : styles.processList}>
+           <div className={state.viewMode === 'grid' ? styles.processGrid : styles.processList} style={getGridStyle()}>
              {pinnedProcesses.map(process => (
                <ErrorBoundary key={`pinned-${process.id}`} fallback={<CardErrorFallback />}>
                  <ProcessCard
@@ -148,7 +213,7 @@ export const ProcessList: React.FC<IProcessListProps> = ({ state, actions, servi
          <Text className={styles.sectionTitle}>All Processes</Text>
          <Text className={styles.sectionCount}>({regularProcesses.length})</Text>
        </div>
-       <div className={state.viewMode === 'grid' ? styles.processGrid : styles.processList}>
+       <div className={state.viewMode === 'grid' ? styles.processGrid : styles.processList} style={getGridStyle()}>
          {paginatedProcesses.map(process => (
            <ErrorBoundary key={process.id} fallback={<CardErrorFallback />}>
              <ProcessCard
@@ -172,17 +237,17 @@ export const ProcessList: React.FC<IProcessListProps> = ({ state, actions, servi
          ))}
        </div>
 
-       {/* Pagination - only show when there are more processes than page size */}
-       {regularProcesses.length > state.pageSize && (
-         <Pagination
-           currentPage={state.currentPage}
-           totalItems={regularProcesses.length}
-           pageSize={state.pageSize}
-           onPageChange={actions.setCurrentPage}
-           onPageSizeChange={actions.setPageSize}
-         />
+
+       {hasMore && onLoadMore && (
+         <div style={{ marginTop: '20px', textAlign: 'center', marginBottom: '20px' }}>
+            <DefaultButton 
+              onClick={onLoadMore}
+              iconProps={{ iconName: 'ChevronDown' }}
+            >
+              Load more processes
+            </DefaultButton>
+         </div>
        )}
     </div>
   );
 };
-

@@ -3,16 +3,20 @@
  * Data access layer that coordinates API calls and caching
  */
 import { WebPartContext } from "@microsoft/sp-webpart-base";
-import { ProcessApiService } from "../api/ProcessApiService";
+import { ProcessApiService, IProcessFilterParams } from "../api/ProcessApiService";
 import { ProcessCacheService } from "./ProcessCacheService";
+import * as strings from 'ProcessFinderWebPartStrings';
 import { 
   IProcess, 
   IProcessStep,
   ProcessCategory, 
   ProcessStatus, 
-  ActionType,
-  IProcessOwner,
-  IProcessAction 
+  ActionType, 
+  IProcessOwner, 
+  IProcessAction, 
+  ISPProcessItem, 
+  ISPUser, 
+  ISPLookup 
 } from "../../models/IProcess";
 
 
@@ -35,6 +39,15 @@ export class ProcessRepository {
    */
   public getApi(): ProcessApiService {
     return this.api;
+  }
+
+  /**
+   * Search processes (Bypasses cache for simplicity in V1)
+   */
+  public async search(params: IProcessFilterParams): Promise<{ processes: IProcess[], hasMore: boolean }> {
+    const { items, hasMore } = await this.api.searchProcesses(params);
+    const processes = items.map(item => this.mapToProcess(item));
+    return { processes, hasMore };
   }
 
   /**
@@ -64,7 +77,7 @@ export class ProcessRepository {
   /**
    * Map SharePoint item to IProcess domain model
    */
-  private mapToProcess(item: any): IProcess {
+  private mapToProcess(item: ISPProcessItem): IProcess {
     return {
       id: item.Id,
       title: item.Title,
@@ -76,8 +89,8 @@ export class ProcessRepository {
       synonyms: this.parseMultiValueField(item.Synonyms) || [],
       primaryAction: {
         type: (item.PrimaryActionType as ActionType) || ActionType.External,
-        url: item.PrimaryActionLink?.Url || "",
-        label: this.getActionLabel(item.PrimaryActionType),
+        url: item.PrimaryActionUrl?.Url || "",
+        label: this.getActionLabel(item.PrimaryActionType || ""),
       },
       secondaryActions: this.parseSecondaryActions(item.SecondaryActions),
       lastReviewedDate: item.LastReviewedDate
@@ -91,6 +104,9 @@ export class ProcessRepository {
       // Lookup Only
       relatedProcessIds: this.parseRelatedProcessLookups(item.RelatedProcessLookups) || [],
       changeLog: item.ChangeLog,
+      // Automation triggers
+      flowUrl: item.FlowUrl,
+      agentUrl: item.AgentUrl,
       // Default to now if created/modified are missing (shouldn't happen in SP)
       created: item.Created ? new Date(item.Created) : new Date(),
       modified: item.Modified ? new Date(item.Modified) : new Date(),
@@ -104,7 +120,7 @@ export class ProcessRepository {
   /**
    * Helper to parse lookup array
    */
-  private parseRelatedProcessLookups(value: any[]): number[] | undefined {
+  private parseRelatedProcessLookups(value: ISPLookup[] | undefined): number[] | undefined {
     if (!value || !Array.isArray(value) || value.length === 0) return undefined;
     return value.map(v => v.Id);
   }
@@ -112,7 +128,7 @@ export class ProcessRepository {
   /**
    * Helper to map user fields
    */
-  private mapUserField(user: any, fallback?: any): IProcessOwner {
+  private mapUserField(user: ISPUser | undefined, fallback?: ISPUser): IProcessOwner {
     const target = user || fallback;
     if (!target) {
       return {
@@ -160,15 +176,15 @@ export class ProcessRepository {
   private getActionLabel(actionType: string): string {
     switch (actionType) {
       case ActionType.External:
-        return "Open Link";
+        return strings.ActionOpenLink;
       case ActionType.Form:
-        return "Fill Form";
+        return strings.ActionFillForm;
       case ActionType.Ticket:
-        return "Create Ticket";
+        return strings.ActionCreateTicket;
       case ActionType.Page:
-        return "View Details";
+        return strings.ActionViewDetails;
       default:
-        return "Open";
+        return strings.Open;
     }
   }
 
@@ -180,7 +196,7 @@ export class ProcessRepository {
     
     return rawSteps.map(item => ({
       id: item.Id,
-      processId: parseInt(item.ProcessId || processId.toString(), 10),
+      processId: item.ProcessId || processId,
       stepNumber: item.StepNumber, // Note: mapped to stepNumber in IProcessStep, not order
       stepTitle: item.StepTitle,
       stepHint: item.StepHint,

@@ -7,7 +7,7 @@ import {
 import { AppConfig } from "../config/AppConfig";
 import { ProcessRepository } from "./data/ProcessRepository";
 import { ProcessHierarchyService } from "./data/ProcessHierarchyService";
-
+import { IProcessFilterParams } from "./api/ProcessApiService";
 
 export interface IListValidationResult {
   exists: boolean;
@@ -25,8 +25,6 @@ export class ProcessService {
   private repository: ProcessRepository;
   private hierarchyService: ProcessHierarchyService;
 
-  
-  // Keep track of list names for backward compatibility if properties are accessed directly
   public processCatalogListName: string;
   public processStepsListName: string;
   public feedbackListName: string;
@@ -48,7 +46,13 @@ export class ProcessService {
       feedbackListName
     );
     this.hierarchyService = new ProcessHierarchyService();
+  }
 
+  /**
+   * Search processes with server-side filtering
+   */
+  public async search(params: IProcessFilterParams): Promise<{ processes: IProcess[], hasMore: boolean }> {
+    return this.repository.search(params);
   }
 
   /**

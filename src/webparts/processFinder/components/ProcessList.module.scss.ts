@@ -1,17 +1,17 @@
 
 require("./ProcessList.module.css");
 const styles = {
-  listPanel: 'listPanel_c0c1e195',
-  pinnedSection: 'pinnedSection_c0c1e195',
-  sectionHeader: 'sectionHeader_c0c1e195',
-  sectionTitle: 'sectionTitle_c0c1e195',
-  sectionCount: 'sectionCount_c0c1e195',
-  processGrid: 'processGrid_c0c1e195',
-  processList: 'processList_c0c1e195',
-  emptySearchState: 'emptySearchState_c0c1e195',
-  emptySearchIcon: 'emptySearchIcon_c0c1e195',
-  emptySearchTitle: 'emptySearchTitle_c0c1e195',
-  emptySearchText: 'emptySearchText_c0c1e195'
+  listPanel: 'listPanel_b157bbca',
+  pinnedSection: 'pinnedSection_b157bbca',
+  sectionHeader: 'sectionHeader_b157bbca',
+  sectionTitle: 'sectionTitle_b157bbca',
+  sectionCount: 'sectionCount_b157bbca',
+  processGrid: 'processGrid_b157bbca',
+  processList: 'processList_b157bbca',
+  emptySearchState: 'emptySearchState_b157bbca',
+  emptySearchIcon: 'emptySearchIcon_b157bbca',
+  emptySearchTitle: 'emptySearchTitle_b157bbca',
+  emptySearchText: 'emptySearchText_b157bbca'
 };
 
 export default styles;
